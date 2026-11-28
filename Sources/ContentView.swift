@@ -49,6 +49,7 @@ struct ContentView: View {
             }
         }
         .background(shortcuts)
+        .background(TransparentTitleBar())
         .animation(reduceMotion ? nil : .spring(duration: 0.45, bounce: 0.25), value: model.banner)
         .animation(reduceMotion ? nil : .spring(duration: 0.5), value: model.connection)
         .confirmationDialog(
@@ -107,6 +108,32 @@ extension ContentView {
         .opacity(0)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+}
+
+// MARK: - Barre de titre intégrée
+
+/// Rend la barre de titre de la fenêtre transparente et sans texte : le dégradé d'été monte
+/// jusqu'en haut, derrière les boutons de fenêtre. Complète `.windowStyle(.hiddenTitleBar)`,
+/// au cas où SwiftUI laisserait le fond de la barre visible.
+struct TransparentTitleBar: NSViewRepresentable {
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView()
+        DispatchQueue.main.async { Self.configure(view.window) }
+        return view
+    }
+
+    func updateNSView(_ nsView: NSView, context: Context) {
+        DispatchQueue.main.async { Self.configure(nsView.window) }
+    }
+
+    private static func configure(_ window: NSWindow?) {
+        guard let window else { return }
+        window.titlebarAppearsTransparent = true
+        window.titleVisibility = .hidden
+        window.styleMask.insert(.fullSizeContentView)
+        window.titlebarSeparatorStyle = .none
+        window.isMovableByWindowBackground = false
     }
 }
 
