@@ -50,6 +50,17 @@ struct ContentView: View {
         }
         .background(shortcuts)
         .background(TransparentTitleBar())
+        // Bouton de thème en un clic, en haut à droite de la barre d'outils, comme dans les autres apps Titelive.
+        // Un clic : clair ↔ sombre ; chevron : Automatique / Clair / Sombre (même clé que les Réglages) ; ⇧⌘L.
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                ThemeToggleButton(storageKey: AppearanceMode.storageKey, fades: false) { choice in
+                    (choice == .light ? AppearanceMode.light : choice == .dark ? .dark : .system).apply()
+                }
+            }
+        }
+        .toolbar(removing: .title)
+        .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
         .animation(reduceMotion ? nil : .spring(duration: 0.45, bounce: 0.25), value: model.banner)
         .animation(reduceMotion ? nil : .spring(duration: 0.5), value: model.connection)
         .confirmationDialog(
@@ -114,8 +125,7 @@ extension ContentView {
 // MARK: - Barre de titre intégrée
 
 /// Rend la barre de titre de la fenêtre transparente et sans texte : le dégradé d'été monte
-/// jusqu'en haut, derrière les boutons de fenêtre. Complète `.windowStyle(.hiddenTitleBar)`,
-/// au cas où SwiftUI laisserait le fond de la barre visible.
+/// jusqu'en haut, derrière les boutons de fenêtre et le bouton de thème de la barre d'outils.
 struct TransparentTitleBar: NSViewRepresentable {
     func makeNSView(context: Context) -> NSView {
         let view = NSView()
@@ -254,16 +264,6 @@ struct HeaderBar: View {
                 Spacer()
 
                 UpdatePill(updater: updater, isUploading: model.isUploading)
-
-                // Un clic : clair ↔ sombre ; chevron : Automatique / Clair / Sombre (même clé que les Réglages)
-                ThemeToggleButton(storageKey: AppearanceMode.storageKey, fades: false) { choice in
-                    (choice == .light ? AppearanceMode.light : choice == .dark ? .dark : .system).apply()
-                }
-                .labelStyle(.iconOnly)
-                .font(.title3)
-                .menuStyle(.button)
-                .buttonStyle(.glass)
-                .fixedSize()
 
                 Button {
                     showStats.toggle()
