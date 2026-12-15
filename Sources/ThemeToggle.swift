@@ -4,6 +4,9 @@ import QuartzCore
 
 // MARK: - Bouton de thème clair / sombre (barre d'outils), commun aux apps Titelive
 //
+// Le bouton (icône + chevron) est toujours encadré d'une bulle ronde à la couleur d'accent
+// de l'app (qui suit le clair et le sombre), et rien d'autre : règle commune à toutes les apps.
+//
 // Un clic bascule Clair ↔ Sombre (depuis Automatique : passe au mode opposé à l'apparence
 // actuelle). Le chevron ouvre le menu Automatique / Clair / Sombre. ⌘⇧L bascule aussi.
 // Le choix est mémorisé sous la même clé que le sélecteur des Réglages de l'app.
@@ -51,6 +54,18 @@ enum ThemeText {
     static var help: String { toggle + " (⇧⌘L)" }
 }
 
+/// Bulle ronde (capsule) autour du bouton de thème : fond et liseré à la couleur d'accent de l'app.
+struct ThemeBubble: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .padding(.horizontal, 8)
+            .frame(minWidth: 30, minHeight: 28)
+            .background(Capsule(style: .continuous).fill(Color.accentColor.opacity(0.16)))
+            .overlay(Capsule(style: .continuous).strokeBorder(Color.accentColor.opacity(0.38), lineWidth: 1))
+            .contentShape(Capsule(style: .continuous))
+    }
+}
+
 struct ThemeToggleButton: View {
     @AppStorage private var raw: String
     private let values: [ThemeChoice: String]
@@ -87,6 +102,7 @@ struct ThemeToggleButton: View {
             toggle()
         }
         .menuIndicator(.visible)
+        .modifier(ThemeBubble())
         .help(ThemeText.help)
         .accessibilityLabel("\(ThemeText.menu) : \(choice.label)")
         .accessibilityHint(ThemeText.toggle)
